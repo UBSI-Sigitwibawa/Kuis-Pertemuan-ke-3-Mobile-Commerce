@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Pertemuan ke-3 — Teknologi M-Commerce</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --teal: #1b998b;
+    --teal-light: #2ec4b6;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --slate: #1e293b;
+    --slate-mid: #334155;
+    --border: #1e3a4a;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --card: #0f2335;
+    --card-hover: #162d42;
+    --white: #ffffff;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 0%, rgba(27,153,139,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(14,116,144,0.1) 0%, transparent 50%);
+  }
+
+  /* ─── HEADER ─────────────────────────────────── */
+  .header {
+    background: rgba(13,27,42,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-badge {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .header-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .timer-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--teal-light);
+    background: rgba(27,153,139,0.1);
+    border: 1px solid rgba(27,153,139,0.3);
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    display: none;
+  }
+  .timer-badge.warning { color: var(--amber); border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.08); }
+  .timer-badge.danger  { color: var(--red);   border-color: rgba(239,68,68,0.4);  background: rgba(239,68,68,0.08); animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* ─── CONTAINER ──────────────────────────────── */
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ─── SCREENS ────────────────────────────────── */
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ─── IDENTITY SCREEN ────────────────────────── */
+  .identity-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px 40px;
+    text-align: center;
+  }
+  .identity-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--teal), #0e7490);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin: 0 auto 24px;
+    box-shadow: 0 0 40px rgba(27,153,139,0.3);
+  }
+  .identity-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff, var(--teal-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .identity-desc {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 36px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    text-align: left;
+    margin-bottom: 28px;
+  }
+  .form-grid .full { grid-column: 1 / -1; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    margin-bottom: 8px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--teal);
+    background: rgba(27,153,139,0.06);
+  }
+  .form-group select option { background: var(--slate); }
+  .form-group input::placeholder { color: var(--text-muted); }
+  .warning-box {
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #fcd34d;
+    margin-bottom: 28px;
+    text-align: left;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    letter-spacing: 0.3px;
+    box-shadow: 0 8px 24px rgba(27,153,139,0.35);
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(27,153,139,0.45); }
+  .btn-start:active { transform: translateY(0); }
+  .btn-start:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ─── ALREADY DONE SCREEN ────────────────────── */
+  .done-card {
+    background: var(--card);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: var(--radius);
+    padding: 64px 40px;
+    text-align: center;
+  }
+  .done-icon { font-size: 64px; margin-bottom: 24px; }
+  .done-title { font-size: 24px; font-weight: 700; color: var(--red); margin-bottom: 12px; }
+  .done-msg { color: var(--text-muted); font-size: 14px; line-height: 1.7; }
+
+  /* ─── QUIZ SCREEN ────────────────────────────── */
+  .quiz-progress-bar {
+    background: rgba(255,255,255,0.06);
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+    transition: border-color 0.3s;
+  }
+  .question-number {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .question-text {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--white);
+    margin-bottom: 24px;
+  }
+  .options-grid { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--teal);
+    background: rgba(27,153,139,0.08);
+    transform: translateX(3px);
+  }
+  .option-btn .opt-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--teal);
+    min-width: 20px;
+    margin-top: 1px;
+  }
+  .option-btn.selected { border-color: var(--teal); background: rgba(27,153,139,0.12); }
+  .option-btn.correct  { border-color: var(--green); background: rgba(34,197,94,0.1); color: #86efac; }
+  .option-btn.incorrect { border-color: var(--red);  background: rgba(239,68,68,0.1);  color: #fca5a5; }
+  .option-btn.correct .opt-label  { color: var(--green); }
+  .option-btn.incorrect .opt-label { color: var(--red); }
+  .option-btn:disabled { cursor: default; transform: none !important; }
+
+  .feedback-box {
+    display: none;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .feedback-box.correct  { background: rgba(34,197,94,0.08);  border: 1px solid rgba(34,197,94,0.25);  color: #86efac; }
+  .feedback-box.incorrect{ background: rgba(239,68,68,0.08);  border: 1px solid rgba(239,68,68,0.25);  color: #fca5a5; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .btn-nav {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-nav:hover { border-color: var(--teal); color: var(--teal); background: rgba(27,153,139,0.06); }
+  .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-nav.primary {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    border-color: transparent;
+    color: white;
+    font-weight: 600;
+  }
+  .btn-nav.primary:hover { opacity: 0.9; color: white; }
+
+  .dot-nav {
+    display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; max-width: 300px;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--slate-mid);
+    border: none; cursor: pointer; transition: background 0.2s, transform 0.2s;
+  }
+  .dot.answered { background: var(--teal); }
+  .dot.current  { transform: scale(1.4); }
+  .dot.correct  { background: var(--green); }
+  .dot.incorrect{ background: var(--red); }
+
+  /* ─── RESULT SCREEN ──────────────────────────── */
+  .result-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px;
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light), var(--green));
+  }
+  .score-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-circle::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--teal) var(--pct, 0%), rgba(255,255,255,0.05) 0%);
+    mask: radial-gradient(transparent 54px, black 55px);
+    -webkit-mask: radial-gradient(transparent 54px, black 55px);
+  }
+  .score-circle-inner {
+    background: var(--card);
+    border-radius: 50%;
+    width: 110px; height: 110px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 1;
+    border: 1px solid var(--border);
+  }
+  .score-number {
+    font-size: 38px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff, var(--teal-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .score-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .result-name { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .result-meta { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; font-family: 'JetBrains Mono', monospace; }
+  .result-grade {
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .grade-A { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.4); color: #4ade80; }
+  .grade-B { background: rgba(27,153,139,0.15); border: 1px solid rgba(27,153,139,0.4); color: #2dd4bf; }
+  .grade-C { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: #fbbf24; }
+  .grade-D { background: rgba(239,68,68,0.15);  border: 1px solid rgba(239,68,68,0.4);  color: #f87171; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-num.green  { color: var(--green); }
+  .stat-num.red    { color: var(--red); }
+  .stat-num.amber  { color: var(--amber); }
+  .stat-lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  .btn-pdf {
+    width: 100%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    color: white;
+    border: none;
+    padding: 16px;
+    border-radius: var(--radius-sm);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 8px 24px rgba(27,153,139,0.3);
+    letter-spacing: 0.3px;
+  }
+  .btn-pdf:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .review-title {
+    font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 0.5px;
+  }
+  .review-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .review-item.correct-item { border-left: 3px solid var(--green); }
+  .review-item.wrong-item   { border-left: 3px solid var(--red); }
+  .review-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-muted);
+    min-width: 28px; margin-top: 2px;
+  }
+  .review-q { font-size: 13px; font-weight: 500; margin-bottom: 6px; line-height: 1.5; }
+  .review-ans { font-size: 12px; color: var(--text-muted); }
+  .review-ans span { font-weight: 600; }
+  .review-ans .correct-ans { color: var(--green); }
+  .review-ans .wrong-ans   { color: var(--red); }
+
+  @media (max-width: 600px) {
+    .container { padding: 24px 16px 60px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .identity-card, .result-hero { padding: 32px 20px; }
+    .question-card { padding: 24px 20px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .header { padding: 12px 16px; }
+    .header-title { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-badge">BSI</div>
+  <div>
+    <div class="header-title">Kuis Teknologi M-Commerce</div>
+    <div class="header-sub">Pertemuan ke-3 · Arsitektur &amp; Evolusi WAP</div>
+  </div>
+  <div class="header-right">
+    <div class="timer-badge" id="timerDisplay">45:00</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ══ SCREEN: BLOCKED ══════════════════════════ -->
+  <div class="screen" id="screenBlocked">
+    <div class="done-card">
+      <div class="done-icon">🔒</div>
+      <div class="done-title">Kuis Sudah Dikerjakan</div>
+      <div class="done-msg">
+        Anda telah mengerjakan kuis ini sebelumnya.<br>
+        Setiap peserta hanya diizinkan mengerjakan kuis <strong>1 kali</strong>.<br><br>
+        Silakan hubungi dosen jika ada masalah.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: IDENTITY ══════════════════════════ -->
+  <div class="screen active" id="screenIdentity">
+    <div class="identity-card">
+      <div class="identity-icon">📋</div>
+      <div class="identity-title">Kuis Pertemuan ke-3</div>
+      <div class="identity-desc">
+        Teknologi M-Commerce: Arsitektur &amp; Evolusi WAP<br>
+        30 soal pilihan ganda · Waktu 45 menit · 1x pengerjaan
+      </div>
+
+      <div class="warning-box">
+        ⚠️&nbsp; <span>Kuis ini hanya dapat dikerjakan <strong>satu kali</strong> di perangkat ini. Pastikan Anda siap sebelum memulai.</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nama Lengkap</label>
+          <input type="text" id="inNama" placeholder="Masukkan nama lengkap Anda">
+        </div>
+        <div class="form-group">
+          <label>NIM</label>
+          <input type="text" id="inNim" placeholder="Contoh: 12345678">
+        </div>
+        <div class="form-group">
+          <label>Kelas</label>
+          <input type="text" id="inKelas" placeholder="Contoh: 11.5A.01">
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" id="inTanggal">
+        </div>
+        <div class="form-group">
+          <label>Program Studi</label>
+          <select id="inProdi">
+            <option value="">Pilih Prodi</option>
+            <option>Sistem Informasi</option>
+            <option>Teknik Informatika</option>
+            <option>Manajemen Informatika</option>
+            <option>Rekayasa Perangkat Lunak</option>
+            <option>Komputerisasi Akuntansi</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-start" id="btnStart" onclick="startQuiz()">Mulai Kuis →</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: QUIZ ═══════════════════════════════ -->
+  <div class="screen" id="screenQuiz">
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="quiz-meta">
+      <span id="qCounter">Soal 1 / 30</span>
+      <span id="qAnswered">0 dijawab</span>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="question-number" id="qNum">SOAL 01</div>
+      <div class="question-text" id="qText"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-nav" id="btnPrev" onclick="navigate(-1)">← Sebelumnya</button>
+      <div class="dot-nav" id="dotNav"></div>
+      <button class="btn-nav primary" id="btnNext" onclick="navigate(1)">Selanjutnya →</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: RESULT ══════════════════════════════ -->
+  <div class="screen" id="screenResult">
+    <div class="result-hero" id="resultHero">
+      <div class="score-circle" id="scoreCircle">
+        <div class="score-circle-inner">
+          <div class="score-number" id="scoreNum">0</div>
+          <div class="score-label">NILAI</div>
+        </div>
+      </div>
+      <div class="result-name" id="resName"></div>
+      <div class="result-meta" id="resMeta"></div>
+      <div class="result-grade" id="resGrade"></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num green" id="statBenar">0</div><div class="stat-lbl">Benar</div></div>
+      <div class="stat-card"><div class="stat-num red"   id="statSalah">0</div><div class="stat-lbl">Salah</div></div>
+      <div class="stat-card"><div class="stat-num amber" id="statWaktu">—</div><div class="stat-lbl">Waktu</div></div>
+    </div>
+
+    <button class="btn-pdf" onclick="downloadPDF()">⬇ Unduh Hasil sebagai PDF</button>
+
+    <div style="margin-top:32px;">
+      <div class="review-title">// REVIEW JAWABAN</div>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ════════════════════════════════════════════════════
+// DATA: 30 SOAL
+// ════════════════════════════════════════════════════
+const questions = [
+  {q:"Apa kepanjangan dari WAP dalam konteks teknologi mobile?",
+   opts:["Wireless Access Point","Wireless Application Protocol","Web Application Platform","Wide Area Protocol"],
+   ans:1, exp:"WAP adalah singkatan dari Wireless Application Protocol, standar global untuk pengiriman informasi nirkabel."},
+
+  {q:"Pada generasi jaringan seluler mana WAP pertama kali diperkenalkan dan dikembangkan?",
+   opts:["Transisi dari 1G ke 2G","Transisi dari 2G ke 3G","Era 4G","Era 5G"],
+   ans:1, exp:"WAP diciptakan pada masa transisi 2G ke 3G untuk mengatasi keterbatasan keras infrastruktur awal."},
+
+  {q:"Siapakah penemu awal HTML yang menjadi cikal bakal web?",
+   opts:["Steve Jobs di Apple (1984)","Bill Gates di Microsoft (1990)","Tim Berners-Lee di CERN (1991)","Mark Zuckerberg di Harvard (2004)"],
+   ans:2, exp:"HTML dibuat pertama kali oleh Tim Berners-Lee di CERN pada tahun 1991."},
+
+  {q:"Apa masalah utama arsitektur HTML tradisional 'Satu Halaman = Satu File' ketika diterapkan pada jaringan seluler awal?",
+   opts:["Tidak mendukung warna","Setiap navigasi membutuhkan pengunduhan file HTML utuh yang besar","Tidak bisa menampilkan gambar","Hanya bisa diakses di malam hari"],
+   ans:1, exp:"Arsitektur ini ideal untuk desktop berkabel, namun hancur di jaringan seluler awal yang lambat karena harus mengunduh file HTML utuh setiap navigasi."},
+
+  {q:"Apa nama bahasa markup yang digunakan oleh WAP dan dirancang khusus untuk layar kecil ponsel?",
+   opts:["HTML5","XML","WML (Wireless Markup Language)","CSS Mobile"],
+   ans:2, exp:"WML (Wireless Markup Language) muncul bersamaan dengan WAP dan Nokia 7110 (1999), dirancang khusus untuk perangkat mobile dengan layar kecil dan jaringan lambat."},
+
+  {q:"Apa fungsi komponen 'WAP Gateway' dalam arsitektur tiga pilar WAP?",
+   opts:["Menyimpan konten multimedia","Menerjemahkan dan memformat konten agar sesuai dengan ukuran layar perangkat","Mengirim SMS ke pengguna","Mengatur tagihan operator seluler"],
+   ans:1, exp:"WAP Gateway adalah perantara kritis yang menerjemahkan dan memformat konten agar sesuai dengan ukuran layar perangkat mobile."},
+
+  {q:"Dalam sequence diagram WAP Gateway, langkah apakah yang dilakukan gateway ketika menerima request dari klien?",
+   opts:["Langsung mengirim WML ke klien","Mengubah WAP request menjadi HTTP lalu meneruskan ke Web Server","Menyimpan data ke database","Mengenkripsi seluruh komunikasi"],
+   ans:1, exp:"Gateway melakukan translasi WAP request menjadi HTTP, kemudian meneruskan (forward) HTTP request ke Web Server."},
+
+  {q:"Lapisan apa dalam WAP Protocol Stack yang bertanggung jawab atas keamanan dan enkripsi data?",
+   opts:["WDP (Wireless Datagram Protocol)","WTP (Wireless Transaction Protocol)","WTLS (Wireless Transport Layer Security)","WAE (Wireless Application Environment)"],
+   ans:2, exp:"WTLS (Wireless Transport Layer Security) berfungsi sebagai lapisan keamanan yang mengenkripsi data sensitif, setara dengan TLS/SSL di TCP/IP."},
+
+  {q:"Apa perbedaan mendasar konsep navigasi antara WML (Deck & Card) dengan HTML tradisional?",
+   opts:["WML tidak bisa menampilkan teks","HTML lebih hemat bandwidth dari WML","Pada WML, navigasi antar card terjadi lokal di HP tanpa internet tambahan; HTML butuh request baru ke server setiap klik","WML lebih lambat dari HTML"],
+   ans:2, exp:"Satu request WML menarik satu 'Deck' penuh, dan navigasi antar 'Card' terjadi secara lokal di HP tanpa membutuhkan koneksi internet tambahan."},
+
+  {q:"Konsep 'Deck & Card' pada WML dianggap sebagai cikal bakal teknologi modern apa?",
+   opts:["Blockchain","Single Page Application (SPA)","Cloud Computing","Internet of Things"],
+   ans:1, exp:"Paradigma WML adalah fondasi efisiensi yang sama persis dengan yang digunakan oleh SPA modern: sekali ambil data, navigasi lokal."},
+
+  {q:"Apa yang dimaksud dengan 'Single Page Application' (SPA)?",
+   opts:["Aplikasi yang hanya memiliki satu halaman konten","Aplikasi web yang dimuat sekali, kemudian navigasi dilakukan tanpa reload halaman penuh (client-side routing)","Aplikasi mobile yang tidak membutuhkan internet","Aplikasi berbasis SMS"],
+   ans:1, exp:"SPA dimuat sekali (initial load), lalu navigasi antar halaman ditangani sepenuhnya oleh browser tanpa reload; server hanya mengirimkan data."},
+
+  {q:"Framework modern mana yang merupakan contoh implementasi SPA?",
+   opts:["WAP 2.0","WML Scripting","React, Vue, Angular","WTLS Protocol"],
+   ans:2, exp:"React, Vue, dan Angular adalah standar web modern yang mengimplementasikan konsep Single Page Application."},
+
+  {q:"Apa 'Nilai Inti' yang dibawa oleh era WML (1999) dalam perkembangan web mobile?",
+   opts:["Informasi Publikasi","Akses di Mana Saja (web dibawa ke mobile dengan efisiensi tinggi)","Interaktivitas Dinamis","Kecerdasan & Automasi"],
+   ans:1, exp:"Inti perkembangan WML adalah 'Akses di Mana Saja': Web dibawa ke mobile dengan efisiensi tinggi."},
+
+  {q:"Pada lapisan WAP Protocol Stack, lapisan mana yang paling bawah dan berhubungan langsung dengan medium transmisi seperti GSM, CDMA, GPRS?",
+   opts:["WAE (Wireless Application Environment)","WSP (Wireless Session Protocol)","WDP (Wireless Datagram Protocol)","Bearers (GSM, CDMA, GPRS)"],
+   ans:3, exp:"Bearers adalah lapisan paling bawah dalam WAP Protocol Stack yang berhubungan langsung dengan medium transmisi fisik seperti GSM, CDMA, GPRS."},
+
+  {q:"Bandwidth jaringan 2G berkisar antara berapa?",
+   opts:["2-14,4 Kbps","14,4-64 Kbps",">2 Mbps","2 Mbps - 1 Gbps"],
+   ans:1, exp:"Jaringan 2G (1991) memiliki bandwidth 14,4-64 Kbps dengan kemampuan suara digital dan pengiriman teks."},
+
+  {q:"Apa alasan utama mengapa web konvensional gagal diterapkan pada ponsel awal?",
+   opts:["Ponsel tidak memiliki antena","Ponsel tidak mendukung warna","Bandwidth terbatas, komputasi lemah, dan antarmuka terbatas (layar sangat kecil, navigasi tanpa mouse)","Tidak ada koneksi listrik"],
+   ans:2, exp:"Tiga hambatan utama: bandwidth terbatas (jaringan lambat & mahal), komputasi lemah (CPU & memori tidak mampu render HTML kompleks), dan antarmuka terbatas."},
+
+  {q:"Berapa persentase produsen ponsel dunia yang mengadopsi standar WAP?",
+   opts:["25%","50%","75%","95%"],
+   ans:3, exp:"WAP diadopsi oleh 95% produsen ponsel dunia, menjadikannya standar global yang dominan pada eranya."},
+
+  {q:"Apa kelemahan WAP terkait pengalaman pengguna akhir dalam hal konfigurasi?",
+   opts:["WAP terlalu cepat sehingga membingungkan pengguna","Konfigurasi WAP sangat rumit dan sulit disetel oleh pengguna awam pada ponsel","WAP tidak bisa menampilkan angka","WAP hanya bekerja di dalam ruangan"],
+   ans:1, exp:"Salah satu kelemahan WAP adalah konfigurasi yang rumit dan sulit disetel oleh pengguna awam di ponsel."},
+
+  {q:"Apa fungsi lapisan WTP (Wireless Transaction Protocol) dalam WAP Protocol Stack?",
+   opts:["Menyediakan lingkungan pengembangan aplikasi","Mengenkripsi data sensitif","Pengecekan keberhasilan pengiriman dan re-transmisi jika gagal","Mengontrol format dan pengkodean transmisi"],
+   ans:2, exp:"WTP (Wireless Transaction Protocol) bertanggung jawab atas pengecekan keberhasilan pengiriman data dan melakukan re-transmisi jika pengiriman gagal."},
+
+  {q:"Dalam 'Matriks Anatomi Era Web', apa struktur teknologi yang digunakan pada era SPA (2005)?",
+   opts:["1 Halaman = 1 File","Deck & Card","Modular (AJAX/JSON)","Semantic & Generative"],
+   ans:2, exp:"Era SPA menggunakan struktur teknologi Modular berbasis AJAX dan JSON, yang memungkinkan update konten parsial tanpa reload halaman."},
+
+  {q:"Apa yang dimaksud dengan 'The Relevance Flywheel' dalam konteks inovasi M-Commerce?",
+   opts:["Roda gigi fisik pada mesin mekanik","Siklus inovasi: pahami kebutuhan user → beri nilai nyata → mudahkan interaksi → bangun kepercayaan → ciptakan ekosistem","Algoritma pengurutan data","Metode enkripsi data mobile"],
+   ans:1, exp:"The Relevance Flywheel adalah formula dasar inovasi teknologi yang berkelanjutan: memahami kebutuhan pengguna sebagai titik awal, memberikan nilai nyata, memudahkan interaksi, membangun kepercayaan, dan menciptakan ekosistem."},
+
+  {q:"Apa yang membedakan 'Era Cerdas (AI Web)' dari 'Era Dinamis (SPA)' dalam hal siapa yang melakukan pekerjaan?",
+   opts:["Pada AI Web, pengguna harus mencari sendiri","Pada SPA, web mengeksekusi tugas otomatis","Pada AI Web, pengguna hanya memberikan niat; sistem memprediksi, merangkum, dan mengambil keputusan","Pada AI Web, tidak ada interaksi pengguna sama sekali"],
+   ans:2, exp:"Di Era Cerdas (AI Web), pengguna hanya memberikan niat/intent, dan sistem yang memprediksi, merangkum, dan mengambil keputusan — berbeda dengan SPA yang masih membutuhkan interaksi eksplisit pengguna."},
+
+  {q:"Apa kepanjangan dari WAE dalam WAP Protocol Stack?",
+   opts:["Wireless Access Environment","Wireless Application Environment","Web Application Engine","Wireless Adapter Engine"],
+   ans:1, exp:"WAE adalah singkatan dari Wireless Application Environment, lapisan teratas dalam WAP Protocol Stack yang menyediakan alat pengembang dan WMLScript."},
+
+  {q:"Perangkat dominan pada era HTML (1991) adalah?",
+   opts:["Smartphone","Feature Phone","Desktop","Tablet"],
+   ans:2, exp:"Era HTML (1991) didominasi oleh perangkat desktop karena web statis dirancang untuk berbagi informasi di komputer desktop."},
+
+  {q:"Apa navigasi yang digunakan pada era AI Web (2023)?",
+   opts:["Reload tiap klik","Reload antar deck","Client-side routing","Multi-modal prompt"],
+   ans:3, exp:"Era AI Web menggunakan navigasi multi-modal prompt, di mana pengguna berinteraksi melalui teks, suara, atau gambar untuk mengakses informasi."},
+
+  {q:"Lapisan WSP dalam WAP Protocol Stack berfungsi untuk?",
+   opts:["Enkripsi data sensitif","Memeriksa format, konversi data, dan pengkodean transmisi","Transmisi data connectionless","Pengecekan keberhasilan pengiriman"],
+   ans:1, exp:"WSP (Wireless Session Protocol) bertanggung jawab atas lapisan sesi: memeriksa format, konversi data, dan pengkodean transmisi."},
+
+  {q:"Konsep SPA 'Satu Load, Banyak View' berarti?",
+   opts:["Satu file untuk satu tampilan","Aplikasi diunduh sekali di awal; navigasi selanjutnya ditangani browser tanpa reload penuh","Satu server untuk banyak pengguna","Satu database untuk banyak aplikasi"],
+   ans:1, exp:"Konsep SPA: aplikasi diunduh secara utuh di awal (initial load), dan navigasi selanjutnya ditangani sepenuhnya oleh browser melalui client-side routing. Server hanya mengirimkan data via API."},
+
+  {q:"Sintesis dari perbandingan WML dan SPA menunjukkan bahwa keduanya berbagi filosofi yang sama, yaitu?",
+   opts:["Memaksimalkan penggunaan server","Menggunakan sebanyak mungkin koneksi internet","Meminimalkan data yang diunduh dari server; navigasi dilakukan secara lokal untuk efisiensi","Mengutamakan tampilan visual yang kaya"],
+   ans:2, exp:"'Konsepnya sama, zamannya berbeda.' WML (Deck & Card: sekali ambil data, navigasi lokal) dan SPA (sekali load, navigasi cepat) berbagi filosofi efisiensi yang sama."},
+
+  {q:"Pada era Super App dan AI, apa peran 5G dan Cloud yang disebutkan dalam materi?",
+   opts:["Menggantikan peran WAP Gateway","Memungkinkan transaksi real-time tanpa latensi","Mengurangi kebutuhan bandwidth","Membatasi akses pengguna ke aplikasi tertentu"],
+   ans:1, exp:"5G & Cloud memungkinkan transaksi real-time tanpa latensi, mendukung ekosistem Super App yang mengintegrasikan berbagai layanan dalam satu platform."},
+
+  {q:"Pesan utama yang disampaikan di akhir materi Pertemuan ke-3 adalah?",
+   opts:["WAP adalah teknologi terbaik yang pernah ada","Evolusi web berhenti di era SPA","Teknologi, protokol, dan arsitektur akan terus berubah, namun semua inovasi bermuara pada satu tujuan: memberikan pengalaman terbaik bagi manusia","AI Web tidak akan pernah menggantikan WAP"],
+   ans:2, exp:"Pesan penutup materi: 'Evolusi web tidak berhenti.' Teknologi terus berubah, namun semua inovasi bermuara pada satu tujuan abadi: memberikan pengalaman terbaik bagi manusia."}
+];
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let student = {};
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let timerInterval = null;
+let timeLeft = 45 * 60;
+let timeUsed = 0;
+let quizStartTime = null;
+const STORAGE_KEY = 'bsi_p3_mcommerce_done';
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+window.onload = () => {
+  // Set today's date
+  document.getElementById('inTanggal').valueAsDate = new Date();
+
+  // Check if already done
+  if (localStorage.getItem(STORAGE_KEY)) {
+    showScreen('screenBlocked');
+    return;
+  }
+  showScreen('screenIdentity');
+};
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ════════════════════════════════════════════════════
+// START
+// ════════════════════════════════════════════════════
+function startQuiz() {
+  const nama  = document.getElementById('inNama').value.trim();
+  const nim   = document.getElementById('inNim').value.trim();
+  const kelas = document.getElementById('inKelas').value.trim();
+  const tgl   = document.getElementById('inTanggal').value;
+  const prodi = document.getElementById('inProdi').value;
+
+  if (!nama || !nim || !kelas || !tgl || !prodi) {
+    alert('Mohon lengkapi semua data identitas terlebih dahulu!');
+    return;
+  }
+
+  student = { nama, nim, kelas, tanggal: tgl, prodi };
+  quizStartTime = Date.now();
+
+  buildDotNav();
+  renderQuestion(0);
+  showScreen('screenQuiz');
+  startTimer();
+}
+
+// ════════════════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════════════════
+function startTimer() {
+  const el = document.getElementById('timerDisplay');
+  el.style.display = 'block';
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.className = 'timer-badge';
+    if (timeLeft <= 300) el.classList.add('warning');
+    if (timeLeft <= 60)  el.classList.add('danger');
+    if (timeLeft <= 0)   { clearInterval(timerInterval); finishQuiz(); }
+  }, 1000);
+}
+
+// ════════════════════════════════════════════════════
+// RENDER QUESTION
+// ════════════════════════════════════════════════════
+function renderQuestion(idx) {
+  const q = questions[idx];
+  current = idx;
+
+  document.getElementById('qNum').textContent = `SOAL ${String(idx+1).padStart(2,'0')}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('qCounter').textContent = `Soal ${idx+1} / ${questions.length}`;
+  document.getElementById('qAnswered').textContent = `${answers.filter(a=>a!==null).length} dijawab`;
+  document.getElementById('progressFill').style.width = `${((idx+1)/questions.length)*100}%`;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  const isAnswered = answers[idx] !== null;
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    if (isAnswered) {
+      btn.disabled = true;
+      if (i === q.ans) btn.classList.add('correct');
+      else if (i === answers[idx]) btn.classList.add('incorrect');
+    } else if (answers[idx] === i) {
+      btn.classList.add('selected');
+    }
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span><span>${opt}</span>`;
+    if (!isAnswered) btn.onclick = () => selectAnswer(idx, i);
+    grid.appendChild(btn);
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedbackBox');
+  if (isAnswered) {
+    fb.style.display = 'block';
+    fb.className = 'feedback-box ' + (answers[idx] === q.ans ? 'correct' : 'incorrect');
+    fb.innerHTML = (answers[idx] === q.ans
+      ? '✓ Benar! '
+      : `✗ Kurang tepat. Jawaban benar: <strong>${labels[q.ans]}. ${q.opts[q.ans]}</strong><br>`) + q.exp;
+  } else {
+    fb.style.display = 'none';
+  }
+
+  // Nav buttons
+  document.getElementById('btnPrev').disabled = idx === 0;
+  const btnNext = document.getElementById('btnNext');
+  if (idx === questions.length - 1) {
+    btnNext.textContent = 'Selesai ✓';
+    btnNext.onclick = finishQuiz;
+  } else {
+    btnNext.textContent = 'Selanjutnya →';
+    btnNext.onclick = () => navigate(1);
+  }
+
+  updateDots();
+}
+
+function selectAnswer(qIdx, optIdx) {
+  answers[qIdx] = optIdx;
+  renderQuestion(qIdx);
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < questions.length) renderQuestion(next);
+}
+
+// ════════════════════════════════════════════════════
+// DOT NAV
+// ════════════════════════════════════════════════════
+function buildDotNav() {
+  const nav = document.getElementById('dotNav');
+  nav.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.title = `Soal ${i+1}`;
+    d.onclick = () => renderQuestion(i);
+    nav.appendChild(d);
+  });
+}
+
+function updateDots() {
+  const dots = document.querySelectorAll('.dot');
+  dots.forEach((d, i) => {
+    d.className = 'dot';
+    if (answers[i] !== null) d.classList.add('answered');
+    if (i === current) d.classList.add('current');
+  });
+}
+
+// ════════════════════════════════════════════════════
+// FINISH
+// ════════════════════════════════════════════════════
+function finishQuiz() {
+  clearInterval(timerInterval);
+  timeUsed = Math.floor((Date.now() - quizStartTime) / 1000);
+  document.getElementById('timerDisplay').style.display = 'none';
+
+  // Mark done
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ student, time: new Date().toISOString() }));
+
+  // Calculate
+  let benar = 0;
+  answers.forEach((a, i) => { if (a === questions[i].ans) benar++; });
+  const salah = questions.length - benar;
+  const nilai  = Math.round((benar / questions.length) * 100);
+  let grade, gradeClass;
+  if (nilai >= 85) { grade = 'A — Sangat Baik'; gradeClass = 'grade-A'; }
+  else if (nilai >= 70) { grade = 'B — Baik'; gradeClass = 'grade-B'; }
+  else if (nilai >= 55) { grade = 'C — Cukup'; gradeClass = 'grade-C'; }
+  else { grade = 'D — Perlu Perbaikan'; gradeClass = 'grade-D'; }
+
+  // Score circle
+  const pct = (nilai / 100) * 360;
+  document.getElementById('scoreCircle').style.setProperty('--pct', `${pct}deg`);
+  document.getElementById('scoreNum').textContent = nilai;
+  document.getElementById('resName').textContent = student.nama;
+  document.getElementById('resMeta').textContent = `NIM: ${student.nim} | Kelas: ${student.kelas} | ${student.prodi}`;
+  const gradeEl = document.getElementById('resGrade');
+  gradeEl.textContent = grade;
+  gradeEl.className = 'result-grade ' + gradeClass;
+
+  // Stats
+  document.getElementById('statBenar').textContent = benar;
+  document.getElementById('statSalah').textContent = salah;
+  const wm = Math.floor(timeUsed/60), ws = timeUsed % 60;
+  document.getElementById('statWaktu').textContent = `${String(wm).padStart(2,'0')}:${String(ws).padStart(2,'0')}`;
+
+  // Review
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  questions.forEach((q, i) => {
+    const correct = answers[i] === q.ans;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (correct ? 'correct-item' : 'wrong-item');
+    const jawaban = answers[i] !== null ? `${labels[answers[i]]}. ${q.opts[answers[i]]}` : 'Tidak dijawab';
+    const benarText = `${labels[q.ans]}. ${q.opts[q.ans]}`;
+    div.innerHTML = `
+      <div class="review-num">${String(i+1).padStart(2,'0')}</div>
+      <div>
+        <div class="review-q">${q.q}</div>
+        <div class="review-ans">
+          Jawaban Anda: <span class="${correct ? 'correct-ans' : 'wrong-ans'}">${jawaban}</span>
+          ${!correct ? ` | Jawaban Benar: <span class="correct-ans">${benarText}</span>` : ''}
+        </div>
+      </div>`;
+    reviewList.appendChild(div);
+  });
+
+  showScreen('screenResult');
+
+  // Store result for PDF
+  window._quizResult = { benar, salah, nilai, grade, timeUsed };
+}
+
+// ════════════════════════════════════════════════════
+// PDF DOWNLOAD
+// ════════════════════════════════════════════════════
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, H = 297;
+  const r = window._quizResult;
+  const labels = ['A','B','C','D'];
+  const tgl = new Date(student.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const wm = Math.floor(r.timeUsed/60), ws = r.timeUsed % 60;
+
+  // BG
+  doc.setFillColor(13, 27, 42);
+  doc.rect(0, 0, W, H, 'F');
+
+  // Header bar
+  doc.setFillColor(27, 153, 139);
+  doc.rect(0, 0, W, 22, 'F');
+  doc.setFontSize(11); doc.setTextColor(255,255,255); doc.setFont('helvetica','bold');
+  doc.text('UNIVERSITAS BINA SARANA INFORMATIKA', W/2, 10, {align:'center'});
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text('Hasil Kuis Pertemuan ke-3 · Teknologi M-Commerce: Arsitektur & Evolusi WAP', W/2, 17, {align:'center'});
+
+  // Identity box
+  doc.setFillColor(15, 35, 53);
+  doc.setDrawColor(27, 153, 139);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(14, 28, W - 28, 52, 3, 3, 'FD');
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(46, 196, 182);
+  doc.text('IDENTITAS PESERTA', 22, 38);
+
+  const id_data = [
+    ['Nama', student.nama], ['NIM', student.nim],
+    ['Kelas', student.kelas], ['Program Studi', student.prodi], ['Tanggal', tgl]
+  ];
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(200, 220, 235);
+  id_data.forEach(([k,v], i) => {
+    const col = i < 3 ? 22 : 115;
+    const row = i < 3 ? 46 + i*7 : 46 + (i-3)*7;
+    doc.setTextColor(150, 180, 200); doc.text(k + ':', col, row);
+    doc.setTextColor(230, 240, 255); doc.text(v || '-', col + 32, row);
+  });
+
+  // Score box
+  const scoreColor = r.nilai >= 85 ? [34,197,94] : r.nilai >= 70 ? [46,196,182] : r.nilai >= 55 ? [245,158,11] : [239,68,68];
+  doc.setFillColor(...scoreColor.map(c=>c*0.15+13*0.85|0));
+  doc.setDrawColor(...scoreColor);
+  doc.roundedRect(14, 86, W-28, 36, 3, 3, 'FD');
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(28); doc.setTextColor(...scoreColor);
+  doc.text(`${r.nilai}`, W/2, 108, {align:'center'});
+  doc.setFontSize(10); doc.setTextColor(200,220,235);
+  doc.text('NILAI AKHIR', W/2, 116, {align:'center'});
+
+  // Stats
+  const sx = [22, 85, 148]; const sy = 132;
+  const stats = [
+    ['BENAR', r.benar + ' soal', [34,197,94]],
+    ['SALAH', r.salah + ' soal', [239,68,68]],
+    ['WAKTU', `${String(wm).padStart(2,'0')}:${String(ws).padStart(2,'0')}`, [245,158,11]]
+  ];
+  stats.forEach(([lbl, val, col], i) => {
+    doc.setFillColor(15, 35, 53);
+    doc.setDrawColor(40, 70, 90);
+    doc.roundedRect(sx[i], sy, 58, 22, 2, 2, 'FD');
+    doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(...col);
+    doc.text(val, sx[i]+29, sy+12, {align:'center'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(150,180,200);
+    doc.text(lbl, sx[i]+29, sy+19, {align:'center'});
+  });
+
+  // Grade
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...scoreColor);
+  doc.text('GRADE: ' + r.grade, W/2, 166, {align:'center'});
+
+  // Review header
+  doc.setFillColor(27, 153, 139);
+  doc.rect(14, 172, W-28, 8, 'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(255,255,255);
+  doc.text('NO', 20, 178); doc.text('PERTANYAAN', 35, 178); doc.text('JAWABAN', 128, 178); doc.text('BENAR', 160, 178); doc.text('STATUS', 183, 178);
+
+  // Questions table
+  let y = 183;
+  doc.setFontSize(7);
+  questions.forEach((q, i) => {
+    if (y > H - 20) {
+      doc.addPage();
+      doc.setFillColor(13, 27, 42); doc.rect(0, 0, W, H, 'F');
+      y = 15;
+    }
+    const correct = answers[i] === q.ans;
+    const rowH = 9;
+    doc.setFillColor(correct ? 15 : 30, correct ? 40 : 15, correct ? 25 : 15);
+    doc.rect(14, y-1, W-28, rowH, 'F');
+
+    doc.setTextColor(180, 200, 220); doc.setFont('helvetica','normal');
+    doc.text(String(i+1).padStart(2,'0'), 20, y+5);
+
+    const qShort = q.q.length > 52 ? q.q.substring(0,52)+'…' : q.q;
+    doc.text(qShort, 35, y+5);
+
+    const jawStr = answers[i] !== null ? labels[answers[i]] : '-';
+    doc.text(jawStr, 131, y+5);
+    doc.text(labels[q.ans], 163, y+5);
+
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(correct ? 34 : 239, correct ? 197 : 68, correct ? 94 : 68);
+    doc.text(correct ? '✓ Benar' : '✗ Salah', 183, y+5);
+
+    y += rowH;
+  });
+
+  // Footer
+  const pg = doc.getNumberOfPages();
+  for (let i = 1; i <= pg; i++) {
+    doc.setPage(i);
+    doc.setFillColor(10, 22, 35);
+    doc.rect(0, H-10, W, 10, 'F');
+    doc.setFont('helvetica','normal'); doc.setFontSize(7); doc.setTextColor(100,130,150);
+    doc.text(`Dicetak: ${new Date().toLocaleString('id-ID')}`, 14, H-3);
+    doc.text(`Halaman ${i}/${pg}`, W-14, H-3, {align:'right'});
+  }
+
+  doc.save(`Hasil_Kuis_P3_${student.nama.replace(/\s+/g,'_')}.pdf`);
+}
+</script>
+</body>
+</html>
